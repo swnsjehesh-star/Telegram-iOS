@@ -19,12 +19,18 @@ subprocess.check_call(["openssl", "x509", "-in", cert_pem, "-outform", "der", "-
 shutil.copyfile(cert_der, cer_path)
 subprocess.check_call(["openssl", "pkcs12", "-export", "-out", p12_path, "-inkey", key_pem, "-in", cert_pem, "-passout", "pass:rincoe"])
 
-kc = os.path.expanduser("~/Library/Keychains/login.keychain-db")
-subprocess.call(["security", "unlock-keychain", "-p", "", kc])
-subprocess.check_call(["security", "import", p12_path, "-k", kc, "-P", "rincoe", "-T", "/usr/bin/codesign", "-T", "/usr/bin/security"])
-subprocess.call(["security", "add-trusted-cert", "-d", "-r", "trustRoot", "-k", kc, cert_pem])
-subprocess.call(["security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:", "-s", "-k", "", kc])
-subprocess.call(["security", "find-identity", "-v", "-p", "codesigning"])
+kc = os.path.expanduser("~/Library/Keychains/rincoe.keychain-db")
+login_kc = os.path.expanduser("~/Library/Keychains/login.keychain-db")
+if os.path.exists(kc):
+    os.remove(kc)
+subprocess.run(["security", "create-keychain", "-p", "rincoe", kc], check=True, timeout=15)
+subprocess.run(["security", "set-keychain-settings", "-lut", "21600", kc], check=True, timeout=15)
+subprocess.run(["security", "unlock-keychain", "-p", "rincoe", kc], check=True, timeout=15)
+subprocess.run(["security", "import", p12_path, "-k", kc, "-P", "rincoe", "-T", "/usr/bin/codesign", "-T", "/usr/bin/security"], check=True, timeout=15)
+subprocess.run(["security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:", "-s", "-k", "rincoe", kc], check=True, timeout=15)
+subprocess.run(["security", "list-keychains", "-d", "user", "-s", kc, login_kc], check=True, timeout=15)
+subprocess.run(["security", "default-keychain", "-d", "user", "-s", kc], check=True, timeout=15)
+subprocess.run(["security", "find-identity", "-v", "-p", "codesigning", kc], check=False, timeout=15)
 
 cert_bytes = open(cert_der, "rb").read()
 team_id = "C67CF9S4VU"
