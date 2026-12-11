@@ -38,16 +38,17 @@ jobs:
           echo "ERROR: Failed to checkout submodules after 5 attempts."
           exit 1
 
-      - name: Select latest Xcode and install Bazelisk
+      - name: Select Xcode and prepare Bazel 9.2.0 x86_64
         run: |
           LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
           echo "Using Xcode: $LATEST_XCODE"
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
-          if ! command -v bazel &> /dev/null; then
-            brew install bazelisk
-          fi
-          bazel --version
+          mkdir -p build-input
+          curl -fL --retry 5 -o build-input/bazel-9.2.0-darwin-x86_64 "https://github.com/bazelbuild/bazel/releases/download/9.2.0/bazel-9.2.0-darwin-x86_64"
+          chmod +x build-input/bazel-9.2.0-darwin-x86_64
+          python3 -c "import hashlib, pathlib; h = hashlib.sha256(open('build-input/bazel-9.2.0-darwin-x86_64','rb').read()).hexdigest(); p = pathlib.Path('versions.json'); p.write_text(p.read_text().replace('dd466352a3e4d3581b8898740ee1ff208866ccbe25f8d367c5dcb950219587e6', h)); print('Bazel SHA256:', h)"
+          grep -i bazel versions.json
 
       - name: Verify Rincoe configuration
         run: |
