@@ -16,16 +16,22 @@ jobs:
       - name: Free disk space and select latest Xcode
         run: |
           df -h
-          LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
-          echo "Using Xcode: $LATEST_XCODE"
-          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
-          xcodebuild -version
+          REAL_XCODE=$(python3 -c "import glob, os; paths = sorted(set(os.path.realpath(p) for p in glob.glob('/Applications/Xcode*.app') if os.path.isdir(os.path.realpath(p)))); print(paths[-1])")
+          echo "Using real Xcode: $REAL_XCODE"
           for app in /Applications/Xcode*.app; do
-            if [ "$app" != "$LATEST_XCODE" ]; then
+            if [ -L "$app" ]; then
+              sudo rm -f "$app"
+            elif [ -d "$app" ] && [ "$app" != "$REAL_XCODE" ]; then
               echo "Removing unused $app"
               sudo rm -rf "$app" || true
             fi
           done
+          if [ "$REAL_XCODE" != "/Applications/Xcode.app" ]; then
+            sudo ln -s "$REAL_XCODE" /Applications/Xcode.app
+          fi
+          sudo xcode-select -s "$REAL_XCODE/Contents/Developer"
+          xcode-select -p
+          xcodebuild -version
           sudo rm -rf /usr/local/share/android* /Users/runner/Library/Android /Users/runner/.gradle /Users/runner/.nuget || true
           brew cleanup -s || true
           df -h
