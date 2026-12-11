@@ -198,6 +198,7 @@ enum PeerInfoSettingsSection {
     case powerSaving
     case businessSetup
     case profile
+    case rincoeSettings
     case premiumManagement
     case stars
     case ton
