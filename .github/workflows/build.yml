@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-ipa:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 300
 
     steps:
@@ -64,9 +64,9 @@ jobs:
       - name: Prepare Bazel 9.2.0 x86_64
         run: |
           mkdir -p build-input
-          curl -fL --retry 5 -o build-input/bazel-9.2.0-darwin-x86_64 "https://github.com/bazelbuild/bazel/releases/download/9.2.0/bazel-9.2.0-darwin-x86_64"
-          chmod +x build-input/bazel-9.2.0-darwin-x86_64
-          python3 -c "import hashlib, pathlib; h = hashlib.sha256(open('build-input/bazel-9.2.0-darwin-x86_64','rb').read()).hexdigest(); p = pathlib.Path('versions.json'); p.write_text(p.read_text().replace('dd466352a3e4d3581b8898740ee1ff208866ccbe25f8d367c5dcb950219587e6', h)); print('Bazel SHA256:', h)"
+          curl -fL --retry 5 -o build-input/bazel-9.2.0-darwin-arm64 "https://github.com/bazelbuild/bazel/releases/download/9.2.0/bazel-9.2.0-darwin-arm64"
+          chmod +x build-input/bazel-9.2.0-darwin-arm64
+          python3 -c "import hashlib, json, pathlib; h = hashlib.sha256(open('build-input/bazel-9.2.0-darwin-arm64','rb').read()).hexdigest(); p = pathlib.Path('versions.json'); d = json.loads(p.read_text()); b = d.get('bazel'); d['bazel'] = {k: (h if isinstance(v, str) and len(v)==64 else v) for k, v in b.items()} if isinstance(b, dict) else h; p.write_text(json.dumps(d, indent=4)); print('Bazel SHA256:', h)"
 
       - name: Generate codesigning identity and provisioning profiles
         run: python3 build-system/gen_rincoe_codesigning.py
