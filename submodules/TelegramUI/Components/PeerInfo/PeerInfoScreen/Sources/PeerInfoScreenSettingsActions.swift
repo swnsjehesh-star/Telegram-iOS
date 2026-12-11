@@ -59,7 +59,7 @@ extension PeerInfoScreenNode {
         case .proxy:
             self.controller?.push(proxySettingsController(context: self.context))
         case .rincoeSettings:
-            push(rincoeSettingsController(context: context))
+            self.controller?.push(rincoeSettingsController(context: self.context))
         case .profile:
             // My Profile through the profile factory like every other entry (Profile v2, slice 7b): it no longer reuses
             // Settings' gifts context, which today's reset and reloaded under Settings' header (O §11 #3).
