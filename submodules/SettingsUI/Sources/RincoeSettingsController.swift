@@ -79,7 +79,7 @@ private enum RincoeSettingsEntry: ItemListNodeEntry {
             return ItemListSingleLineInputItem(
                 presentationData: presentationData,
                 systemStyle: .glass,
-                title: NSAttributedString(string: "Номер"),
+                title: NSAttributedString(string: "РќРѕРјРµСЂ"),
                 text: value,
                 placeholder: placeholder,
                 type: .phone,
@@ -163,14 +163,14 @@ public func rincoeSettingsController(context: AccountContext) -> ViewController 
     |> map { presentationData, _ -> (ItemListControllerState, (ItemListNodeState, Any)) in
         let config = RincoeConfig.shared
         let entries: [RincoeSettingsEntry] = [
-            .phoneHeader(presentationData.theme, "ВИЗУАЛЬНЫЙ НОМЕР"),
+            .phoneHeader(presentationData.theme, "Р’РР—РЈРђР›Р¬РќР«Р™ РќРћРњР•Р "),
             .phoneInput(presentationData.theme, "+888 0000 0000", config.customPhone ?? ""),
-            .collectibleToggle(presentationData.theme, "Коллекционный номер (+888)", config.isCollectiblePhone),
+            .collectibleToggle(presentationData.theme, "РљРѕР»Р»РµРєС†РёРѕРЅРЅС‹Р№ РЅРѕРјРµСЂ (+888)", config.isCollectiblePhone),
             
-            .economyHeader(presentationData.theme, "БАЛАНС, ПОДАРКИ И РЕЙТИНГ"),
+            .economyHeader(presentationData.theme, "Р‘РђР›РђРќРЎ, РџРћР”РђР РљР Р Р Р•Р™РўРРќР“"),
             .starsInput(presentationData.theme, "10000", String(config.visualStarsBalance)),
-            .friendBalanceToggle(presentationData.theme, "Визуальный баланс для подарков друзьям", config.useVisualBalanceForFriendGifts),
-            .ratingInfo(presentationData.theme, "Текущий визуальный уровень: \(config.visualLevel) из 100 (Опыт: \(config.visualXP) XP)")
+            .friendBalanceToggle(presentationData.theme, "Р’РёР·СѓР°Р»СЊРЅС‹Р№ Р±Р°Р»Р°РЅСЃ РґР»СЏ РїРѕРґР°СЂРєРѕРІ РґСЂСѓР·СЊСЏРј", config.useVisualBalanceForFriendGifts),
+            .ratingInfo(presentationData.theme, "РўРµРєСѓС‰РёР№ РІРёР·СѓР°Р»СЊРЅС‹Р№ СѓСЂРѕРІРµРЅСЊ: \(config.visualLevel) РёР· 100 (РћРїС‹С‚: \(config.visualXP) XP)")
         ]
         
         let controllerState = ItemListControllerState(
