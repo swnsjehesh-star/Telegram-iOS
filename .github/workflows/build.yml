@@ -13,10 +13,30 @@ jobs:
     timeout-minutes: 240
 
     steps:
-      - name: Checkout repository with submodules
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          fetch-depth: 1
+          submodules: false
+
+      - name: Checkout submodules with retries
+        run: |
+          git config --global http.postBuffer 524288000
+          git config --global http.lowSpeedLimit 1000
+          git config --global http.lowSpeedTime 60
+          git config --global core.compression 0
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i to update submodules..."
+            git submodule sync --recursive
+            if git submodule update --init --recursive --depth 1 --jobs 4 || git submodule update --init --recursive --jobs 4; then
+              echo "Submodules checked out successfully."
+              exit 0
+            fi
+            echo "Submodule checkout failed, retrying in 15s..."
+            sleep 15
+          done
+          echo "ERROR: Failed to checkout submodules after 5 attempts."
+          exit 1
 
       - name: Select latest Xcode and install Bazelisk
         run: |
@@ -32,7 +52,7 @@ jobs:
       - name: Verify Rincoe configuration
         run: |
           if [ ! -f "build-system/rincoe-configuration.json" ]; then
-            echo "ERROR: build-system/rincoe-configuration.json not found in repository root!"
+            echo "ERROR: build-system/rincoe-configuration.json not found!"
             exit 1
           fi
 
