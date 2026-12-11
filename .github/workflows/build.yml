@@ -66,7 +66,7 @@ jobs:
             --configurationPath="build-system/rincoe-configuration.json" \
             --buildNumber=10001 \
             --configuration=release_arm64 \
-            --disableProvisioningProfiles
+            --xcodeManagedCodesigning
 
       - name: Package Rincoe.ipa
         run: |
